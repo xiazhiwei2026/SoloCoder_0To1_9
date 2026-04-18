@@ -16,6 +16,9 @@ class EdgeEnhancementTool:
         self.edges_image = None     # 检测到的边缘图像
         self.image_path = None
         
+        # 存储不同画布的图像引用，防止被垃圾回收
+        self.tk_images = {}
+        
         # 创建GUI界面
         self.create_widgets()
         
@@ -301,13 +304,15 @@ class EdgeEnhancementTool:
             new_width = img_width
             new_height = img_height
         
-        # 转换为PhotoImage
-        self.tk_image = ImageTk.PhotoImage(pil_image)
+        # 转换为PhotoImage，并为每个画布维护独立的引用
+        tk_image = ImageTk.PhotoImage(pil_image)
+        # 使用画布的id作为键，存储图像引用，防止被垃圾回收
+        self.tk_images[id(canvas)] = tk_image
         
         # 在画布中心显示
         x = canvas_width // 2
         y = canvas_height // 2
-        canvas.create_image(x, y, image=self.tk_image, anchor=tk.CENTER)
+        canvas.create_image(x, y, image=tk_image, anchor=tk.CENTER)
 
 
 def main():
